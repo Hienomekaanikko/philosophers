@@ -12,6 +12,15 @@
 
 #include "philosophers.h"
 
+/**
+ * @file routines2.c
+ * @brief Handles the philospher routines (more functions)
+ */
+
+/**
+ * @brief Makes sure that 1 spot is always left to prevent deadlocks
+ * @param philo Pointer to the philosopher that is being handled
+ */
 void	wait_for_room(t_philo *philo)
 {
 	if (philo->data->nbr_of_philos == 1)
@@ -30,6 +39,12 @@ void	wait_for_room(t_philo *philo)
 	}
 }
 
+/**
+ * @brief Reports if a philosopher has died
+ * @param philo Pointer to the philosopher that is being handled
+ * @retval 1 (philo died and data->stop_simulation is set to TRUE)
+ * @retval 0 (philo did not die)
+ */
 int	someone_died(t_philo *philo)
 {
 	pthread_mutex_lock(&philo->data->stop_mutex);

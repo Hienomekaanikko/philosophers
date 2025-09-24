@@ -12,6 +12,15 @@
 
 #include "philosophers.h"
 
+/**
+ * @file routines.c
+ * @brief Handles the philospher routines
+ */
+
+/**
+ * @brief Locks the forks of a philosopher depending on where he sits
+ * @param philo Pointer to the philosopher that is being handled
+ */
 static void	lock_forks(t_philo *philo)
 {
 	if (philo->id % 2 == 0)
@@ -30,6 +39,10 @@ static void	lock_forks(t_philo *philo)
 	}
 }
 
+/**
+ * @brief Feeds the philospher and handles deadlock-prevention with tools such as waiting room
+ * @param philo Pointer to the philosopher that is being handled
+ */
 static void	eater(t_philo *philo)
 {
 	long long	current_time;
@@ -49,6 +62,10 @@ static void	eater(t_philo *philo)
 	pthread_mutex_unlock(&philo->data->limit_mutex);
 }
 
+/**
+ * @brief Puts the philospher asleep
+ * @param philo Pointer to the philosopher that is being handled
+ */
 static void	sleeper(t_philo *philo)
 {
 	pthread_mutex_lock(&philo->data->stop_mutex);
@@ -62,6 +79,10 @@ static void	sleeper(t_philo *philo)
 	usleep(philo->time_to_sleep * 1000);
 }
 
+/**
+ * @brief Makes the philospher think
+ * @param philo Pointer to the philosopher that is being handled
+ */
 static void	thinker(t_philo *philo)
 {
 	int	die;
@@ -85,6 +106,10 @@ static void	thinker(t_philo *philo)
 		usleep(1000 * (die - eat - sleep) * 0.15);
 }
 
+/**
+ * @brief Runs the simulation
+ * @param arg Pointer to the main structure of the program
+ */
 void	*run(void *arg)
 {
 	t_philo	*philo;

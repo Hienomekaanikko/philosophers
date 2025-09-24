@@ -12,6 +12,16 @@
 
 #include "philosophers.h"
 
+/**
+ * @file simulation.c
+ * @brief Handles the main processes of the simulation
+ */
+
+/**
+ * @brief Prints whenever philosopher does something
+ * @param philo Pointer to the philosopher that is being handled
+ * @param msg Message that we want to print
+ */
 void	print_action(t_philo *philo, const char *msg)
 {
 	long long	time;
@@ -25,6 +35,10 @@ void	print_action(t_philo *philo, const char *msg)
 	pthread_mutex_unlock(&philo->data->stop_mutex);
 }
 
+/**
+ * @brief Handles the case with one philo (only one fork means dead)
+ * @param philo Pointer to the philosopher that is being handled
+ */
 void	one_philo_case(t_philo *philo)
 {
 	pthread_mutex_lock(&philo->left_fork);
@@ -32,6 +46,12 @@ void	one_philo_case(t_philo *philo)
 	pthread_mutex_unlock(&philo->left_fork);
 }
 
+/**
+ * @brief Increments the amount of meals eaten if max meals has been set
+ * @param philo Pointer to the philosopher that is being handled
+ * @retval 0 (all meals have been eaten, dont update)
+ * @retval 1 (success)
+ */
 int	increment_meals(t_philo *philo)
 {
 	if (philo->max_meals > 0)
@@ -45,6 +65,12 @@ int	increment_meals(t_philo *philo)
 	return (1);
 }
 
+/**
+ * @brief Initializes the threads for the philosphers
+ * @param data Pointer to the main data structure of the program
+ * @retval 0 (failure)
+ * @retval 1 (success)
+ */
 static int	init_threads(t_data *data)
 {
 	int	i;
@@ -72,6 +98,10 @@ static int	init_threads(t_data *data)
 	return (1);
 }
 
+/**
+ * @brief Starting point for the threads
+ * @param data Pointer to the main data structure of the program
+ */
 void	run_simulation(t_data *data)
 {
 	pthread_t	monitor;

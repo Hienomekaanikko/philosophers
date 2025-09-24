@@ -12,6 +12,17 @@
 
 #include "philosophers.h"
 
+/**
+ * @file init.c
+ * @brief Initialization of values
+ */
+
+/**
+ * @brief Checks if > 0 philosophers has been inputted
+ * @param data The main data structure of the program
+ * @retval 0 (False)
+ * @retval 1 (True)
+ */
 int	no_philos(t_data *data)
 {
 	if (data->nbr_of_philos == 0)
@@ -22,6 +33,13 @@ int	no_philos(t_data *data)
 	return (0);
 }
 
+/**
+ * @brief Initializes mutex
+ * @param data The main data structure of the program
+ * @param mutex Pointer to the mutex to be initialized
+ * @retval 0 (Failure)
+ * @retval 1 (Success)
+ */
 int	init_mutex(t_data *data, pthread_mutex_t *mutex)
 {
 	if (pthread_mutex_init(mutex, NULL) != 0)
@@ -32,6 +50,14 @@ int	init_mutex(t_data *data, pthread_mutex_t *mutex)
 	return (1);
 }
 
+/**
+ * @brief Initializes philosopher
+ * @param philo Pointer to the philospher being initialized
+ * @param data The main data strucutre of the program
+ * @param right_fork Pointer to the fork of the neighbor on the right side of the philosopher
+ * @retval 0 (Failure)
+ * @retval 1 (Success)
+ */
 int	init_ph(t_philo *philo, t_data *data, pthread_mutex_t *right_fork)
 {
 	if (!init_mutex(data, &philo->last_meal_mutex))
@@ -50,6 +76,12 @@ int	init_ph(t_philo *philo, t_data *data, pthread_mutex_t *right_fork)
 	return (1);
 }
 
+/**
+ * @brief Initializes philosophers
+ * @param data The main data strucutre of the program
+ * @retval 0 (Failure)
+ * @retval 1 (Success)
+ */
 int	init_philos(t_data *data)
 {
 	pthread_mutex_t	*right_fork;
@@ -78,6 +110,14 @@ int	init_philos(t_data *data)
 	return (1);
 }
 
+/**
+ * @brief Initializes the base for the program
+ * @param data The main data strucutre of the program
+ * @param argv The arguments for the program launch
+ * @param argc The amount of arguments for the program launch
+ * @retval 0 (Failure)
+ * @retval 1 (Success)
+ */
 int	init_base(t_data *data, char **argv, int argc)
 {
 	data->msg = NULL;

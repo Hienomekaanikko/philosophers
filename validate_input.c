@@ -12,6 +12,17 @@
 
 #include "philosophers.h"
 
+/**
+ * @file validate_input.c
+ * @brief Scans the format of the arguments given in the program launch
+ */
+
+/**
+ * @brief Checks if number too large or small
+ * @param data The main data strucutre of the program
+ * @param arg The argument that is being checked
+ * @retval 1 (Check done)
+ */
 static int	check_limits(t_data *data, char *arg)
 {
 	long long	nbr;
@@ -30,6 +41,13 @@ static int	check_limits(t_data *data, char *arg)
 	return (1);
 }
 
+/**
+ * @brief Checks the current argument if it's in allowed format
+ * @param data The main data strucutre of the program
+ * @param argv The arguments given at the program launch
+ * @param i Current argument to be checked
+ * @param j Current position in the argument to be checked
+ */
 void	check_if_valid(t_data *data, char **argv, int i, int *j)
 {
 	while (is_space(&argv[i][*j]))
@@ -55,6 +73,11 @@ void	check_if_valid(t_data *data, char **argv, int i, int *j)
 		data->syntax_error = 1;
 }
 
+/**
+ * @brief Handles all arguments one by one to check if they are in the correct format
+ * @param data The main data strucutre of the program
+ * @param argv The arguments given at the program launch
+ */
 int	validate_input(t_data *data, char **argv)
 {
 	int	i;
