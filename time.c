@@ -12,6 +12,16 @@
 
 #include "philosophers.h"
 
+/**
+ * @file time.c
+ * @brief Handles the timestamping for actions
+ */
+
+/**
+ * @brief Returne the elapsed time in ms
+ * @param starting_time Time when the simulation was started
+ * @retval elapsed_ms (time in ms)
+ */
 long long	timestamp(long long starting_time)
 {
 	struct timeval	curr_time;
@@ -24,6 +34,10 @@ long long	timestamp(long long starting_time)
 	return (elapsed_ms);
 }
 
+/**
+ * @brief Converts the time to what is wante
+ * @retval converted time of the day.
+ */
 long long	init_time(void)
 {
 	struct timeval	start;

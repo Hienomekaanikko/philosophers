@@ -12,6 +12,15 @@
 
 #include "philosophers.h"
 
+/**
+ * @file main.c
+ * @brief The starting point for the program
+ */
+
+/**
+ * @brief Frees all used memory and destroys mutexes that have been initialized
+ * @param data The main data structure of the program
+ */
 void	free_all(t_data *data)
 {
 	int	i;
@@ -32,6 +41,11 @@ void	free_all(t_data *data)
 		free(data->threads);
 }
 
+/**
+ * @brief Throws the given error message
+ * @param data The main data structure of the program
+ * @retval 1 (Success)
+ */
 int	error(t_data *data)
 {
 	if (data->msg)
@@ -41,6 +55,13 @@ int	error(t_data *data)
 	return (1);
 }
 
+/**
+ * @brief The starting point for the program
+ * @param argc Argument count of the program launch
+ * @param argv Arguments during the program launch
+ * @retval 1 (Failure)
+ * @retval 0 (Success)
+ */
 int	main(int argc, char **argv)
 {
 	t_data	data;

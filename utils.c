@@ -12,6 +12,16 @@
 
 #include "philosophers.h"
 
+/**
+ * @file utils.c
+ * @brief Helper functions
+ */
+
+/**
+ * @brief If thread creation fails, this does safe exit
+ * @param data The main data structure for the project
+ * @param i Where the thread creation failed
+ */
 void	thread_failure_join(t_data *data, int i)
 {
 	int	j;
@@ -25,6 +35,12 @@ void	thread_failure_join(t_data *data, int i)
 	}
 }
 
+/**
+ * @brief Prints the correct way to input arguments in the program launch
+ * @param argc Argument count in the program launch
+ * @retval 1 (success)
+ * @retval 0 (failure)
+ */
 int	arg_check(int argc)
 {
 	if (argc > 6 || argc < 5)
@@ -41,6 +57,12 @@ int	arg_check(int argc)
 	return (1);
 }
 
+/**
+ * @brief Checks if argument has spaces
+ * @param cmd Argument to check
+ * @retval 1 (True)
+ * @retval 0 (False)
+ */
 int	is_space(char *cmd)
 {
 	int	i;
@@ -56,6 +78,11 @@ int	is_space(char *cmd)
 	return (1);
 }
 
+/**
+ * @brief Converts ascii to long longs
+ * @param s String to convert
+ * @retval converted long long int
+ */
 long long	ft_atol(const char *s)
 {
 	long long	result;
@@ -81,6 +108,11 @@ long long	ft_atol(const char *s)
 	return (result * sign);
 }
 
+/**
+ * @brief Handles error msg printing
+ * @param msg Message to print
+ * @param arg What argument is the msg tied to
+ */
 void	error_message(char *msg, char *arg)
 {
 	ft_putstr_fd("ERROR: ", 2);
