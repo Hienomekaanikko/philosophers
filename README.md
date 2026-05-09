@@ -1,3 +1,5 @@
+For this project AI was used for creating the readme. (Claude)
+
 # Philosophers
 
 A simulation of the classic **Dining Philosophers** problem, used to explore multithreading, mutex synchronization, and deadlock prevention in C.
