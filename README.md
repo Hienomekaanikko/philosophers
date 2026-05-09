@@ -1,44 +1,84 @@
-Philosophers is a project where we explore the topic of multithreading. The idea is, that we have a table surrounded by philosophers, and each has one fork. 
-The program is ran like this: ./philo 2 800 200 200 5. 
+# Philosophers
 
-2 = amount of philosophers
-800 = time to die (ms)
-200 = time to eat (ms)
-200 = time to sleep (ms)
-5 = amount of times that must be eaten (voluntary input)
+A simulation of the classic **Dining Philosophers** problem, used to explore multithreading, mutex synchronization, and deadlock prevention in C.
 
-Alright, sounds simple? Well, lets add some complexity. 
+---
 
-1. The philosopher must have 2 forks to eat (and the extra one must be from another philosopher on the left or right.)
-2. If "time to die" runs out, a philo dies.
-3. There cannot be data-races, meaning that only one thread can access same resources at once.
-4. Philos cannot communicate with each other. They cannot know if one philo is about to die.
+## The Problem
 
-So how we tackle the main problems? So I decided to assign each philosopher the left fork as their own, and then 
-to every odd number of philosophers, the right fork was a pointer to the fork of the guy on the right side. For 
-even number of philosophers I assigned the right fork to be from the philo on the left. (crossing arms basically). The 
-reason for that was to cause some inconsistency to prevent deadlocks, which could happen if suddenly theres a situation
-where every philo would be trying to grab forks at same time. That would basically kill the simulation. Each forks type 
-is pthread_mutex, which means that if we lock a mutex with pthread_mutex_lock(&philo[i].left_fork), that same fork cannot 
-be used by another one until that is unlocked with pthread_mutex_unlock(&philo[i].left_fork). 
+N philosophers sit around a circular table. Each has one fork to their left. To eat, a philosopher needs **two forks** — their own and the one from their neighbour. The challenge: avoid deadlocks (everyone waiting forever) and data races (two threads accessing the same fork simultaneously) while keeping philosophers alive.
 
-I also made a sort of waiting room, that makes sure that only n-1 philosophers are eating at once, preventing deadlocks.
-Also every odd philosopher pick left work first and right fork first, and even philosophers do it in opposite way. If 
-the total number of philosophers is odd, the "thinking time" will be at minimum 75% of (time to die - time to sleep - time to eat). 
-If the total number of philosophers is even, the "thinking time" will be at minimum 15% of (time to die - time to sleep - time to eat). 
-That was something i just tried out as there were unnecessary deaths taking place in certain cases. 15% was pretty much the only number
-that worked for the even. 
+---
 
-How is the simulation stopped when one dies, or is successfully ended? There is a loophole, which is "monitoring thread". It's created to 
-constantly loop through the existing philosphers and calculating if their time has ran out. If it has, then a "stop simulation" flag will be
-triggered and every philo will exit their respective routines immediately. 
+## Usage
 
-In the end of the program we clean the memory and kill the threads so that valgrind has nothing evil to say about my processes. 
+```
+./philo <number_of_philosophers> <time_to_die> <time_to_eat> <time_to_sleep> [number_of_times_each_philosopher_must_eat]
+```
 
-To be fair, I didn't enjoy this too much right after the Minishell which was highly demanding project, but now after I passed it, it was 
-a worthwhile knowledge to gain! Now I know how to utilize processes that use same bunch of resources at the same time without dataracing. 
-I already knew about forks and child processes but those are different because they also make copies of the structs and everything so 
-one child cannot really use data of another child until one child has finished it's run. 
+All times are in milliseconds. The last argument is optional.
 
-Thanks for reading and on to the next one!
+```
+./philo 5 800 200 200
+./philo 5 800 200 200 7
+```
 
+**Output** — each action is printed as `<timestamp_ms> <philosopher_id> <action>`:
+
+```
+0 1 has taken a fork
+0 1 has taken a fork
+0 1 is eating
+0 2 has taken a fork
+200 1 is sleeping
+...
+800 3 died
+```
+
+---
+
+## How Deadlocks Are Prevented
+
+**Fork assignment — crossing arms:**
+Each philosopher owns their left fork as a mutex. The right fork is a pointer to a neighbour's mutex. Odd-numbered philosophers point right, even-numbered point left (crossing arms). This inconsistency in acquisition order breaks the circular wait condition that causes deadlocks.
+
+**Fork locking order:**
+Even-numbered philosophers lock right then left; odd-numbered lock left then right. This further prevents all philosophers from grabbing one fork simultaneously and stalling.
+
+**Waiting room:**
+A `limit` counter ensures at most `n-1` philosophers eat at the same time, guaranteeing at least one philosopher can always make progress.
+
+**Thinking delay:**
+After eating and sleeping, philosophers think for a calculated duration before trying to eat again. For odd counts of philosophers (inherently harder to schedule), the delay is 75% of `(time_to_die - time_to_eat - time_to_sleep)`; for even counts it is 15%.
+
+---
+
+## Death Detection
+
+A dedicated **monitor thread** runs alongside the philosopher threads. It loops through all philosophers every millisecond, checking whether any has gone without eating for longer than `time_to_die`. When a death is detected, it sets a shared `stop_simulation` flag (protected by a mutex) and the simulation halts cleanly. All philosopher threads check this flag before each action and exit immediately when it is set.
+
+---
+
+## Structure
+
+| File | Responsibility |
+|------|---------------|
+| `main.c` | Entry point, argument parsing, cleanup |
+| `init.c` | Allocate and initialize all mutexes and philosopher structs |
+| `simulation.c` | Spawn philosopher threads and the monitor thread |
+| `monitoring.c` | Monitor thread — death detection and meal-count termination |
+| `routines.c/2` | Philosopher lifecycle: eat, sleep, think; fork locking; waiting room |
+| `validate_input.c` | Argument validation |
+| `time.c` | Millisecond timestamp utilities |
+| `utils.c/2` | String helpers, error output |
+| `philosophers.h` | Shared structs (`t_philo`, `t_data`) and function declarations |
+
+---
+
+## Building
+
+```
+make        # builds ./philo
+make re     # rebuild from scratch
+make fclean # remove objects and binary
+```
